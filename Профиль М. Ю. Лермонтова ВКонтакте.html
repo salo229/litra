@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1100">
+    <title>Михаил Лермонтов | ВКонтакте</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            min-width: 1100px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Roboto', 'Helvetica Neue', sans-serif;
+            background-color: #edeef0;
+            color: #000000;
+            margin: 0;
+            padding: 0;
+            overflow-x: auto;
+        }
+        .vk-header {
+            background-color: #4a76a8;
+            height: 48px;
+            min-width: 1100px;
+        }
+        .vk-header {
+            background-color: #4a76a8;
+            height: 48px;
+        }
+        .vk-search {
+            background-color: #224b7a;
+            color: #ffffff;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .vk-search:focus {
+            background-color: #ffffff;
+            color: #000000;
+            outline: none;
+        }
+        .vk-search::placeholder {
+            color: #8fadc8;
+        }
+        .vk-search:focus::placeholder {
+            color: #818c99;
+        }
+        .vk-card {
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 1px 0 0 #dce1e6, 0 0 0 1px #e7e8ec;
+        }
+        .vk-btn-secondary {
+            background-color: #e5ebf1;
+            color: #55677d;
+            transition: background-color 0.15s;
+        }
+        .vk-btn-secondary:hover {
+            background-color: #dfe6ed;
+        }
+        .vk-btn-primary {
+            background-color: #5181b8;
+            color: #ffffff;
+            transition: background-color 0.15s;
+        }
+        .vk-btn-primary:hover {
+            background-color: #4872a3;
+        }
+        .vk-link {
+            color: #2a5885;
+            cursor: pointer;
+        }
+        .vk-link:hover {
+            text-decoration: underline;
+        }
+        .vk-nav-item {
+            color: #2a5885;
+            border-radius: 4px;
+            transition: background-color 0.15s;
+        }
+        .vk-nav-item:hover {
+            background-color: #e1e5eb;
+            text-decoration: none;
+        }
+        .vk-nav-item.active {
+            background-color: #e1e5eb;
+            font-weight: 500;
+        }
+        .like-btn.liked {
+            background-color: #ffeded;
+            color: #e64646;
+        }
+        .like-btn.liked svg {
+            fill: #e64646;
+            stroke: #e64646;
+        }
+        /* Плавное появление модального окна */
+        .modal-backdrop {
+            background-color: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(2px);
+        }
+    </style>
+</head>
+<body class="antialiased text-[13px] leading-[1.4]">
+
+    <!-- Верхняя синяя шапка ВК -->
+    <header class="vk-header sticky top-0 z-40 w-full shadow-sm">
+        <div class="w-[1060px] mx-auto h-full px-4 flex items-center justify-between">
+            <div class="flex items-center space-x-8">
+                <!-- Логотип ВК -->
+                <a href="#" onclick="switchTab('profile'); return false;" class="flex items-center space-x-1.5 text-white font-bold text-lg tracking-tight select-none">
+                    <div class="w-7 h-7 bg-white text-[#4a76a8] rounded-[6px] flex items-center justify-center font-extrabold text-[17px] leading-none">
+                        ВК
+                    </div>
+                    <span class="text-[15px] font-semibold tracking-normal">вконтакте</span>
+                </a>
+
+                <!-- Строка поиска -->
+                <div class="relative w-64">
+                    <span class="absolute inset-y-0 left-2.5 flex items-center pointer-events-none text-[#8fadc8]">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </span>
+                    <input type="text" id="globalSearch" onkeyup="filterWallPosts()" placeholder="Поиск" class="vk-search w-full h-[28px] pl-8 pr-3 rounded-full text-[13px]">
+                </div>
+
+                <!-- Иконки уведомлений и мини-плеера в шапке -->
+                <div class="flex items-center space-x-2">
+                    <button onclick="showToast('Новых уведомлений нет. Последнее: В. Г. Белинский оценил вашу поэму «Мцыри».')" class="relative p-1.5 rounded hover:bg-[#3d6898] text-[#d3e2f0] hover:text-white transition" title="Уведомления">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                        </svg>
+                        <span class="absolute top-1 right-1 w-2 h-2 bg-[#ff5c5c] rounded-full"></span>
+                    </button>
+
+                    <button onclick="toggleAudio(0)" id="headerMusicBtn" class="flex items-center space-x-1.5 px-2.5 py-1 rounded hover:bg-[#3d6898] text-[#d3e2f0] hover:text-white transition" title="Музыка">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path>
+                        </svg>
+                        <span id="headerTrackName" class="text-[12px] max-w-[180px] truncate">Лунная соната</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Правая часть шапки: Мини-аватар и имя Михаил -->
+            <div class="flex items-center space-x-2 cursor-pointer hover:bg-[#3d6898] px-2.5 py-1.5 rounded transition" onclick="switchTab('profile')">
+                <span class="text-white font-medium text-[13px]">Михаил</span>
+                <div class="w-7 h-7 rounded-full overflow-hidden border border-white/30 bg-[#2c3e50] flex items-center justify-center">
+                    <!-- Мини-портрет SVG -->
+                    <svg viewBox="0 0 100 100" class="w-full h-full">
+                        <rect width="100" height="100" fill="#5c6b73"/>
+                        <path d="M20,95 C20,72 80,72 80,95" fill="#9e2a2b"/>
+                        <path d="M35,75 L65,75 L60,95 L40,95 Z" fill="#1d2d44"/>
+                        <circle cx="50" cy="46" r="21" fill="#f3d5b5"/>
+                        <path d="M29,42 C29,22 71,22 71,42 C71,32 63,27 50,27 C37,27 29,32 29,42 Z" fill="#3d2b1f"/>
+                        <path d="M41,56 Q50,53 59,56" stroke="#3d2b1f" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                        <circle cx="43" cy="44" r="2.2" fill="#2b1d14"/>
+                        <circle cx="57" cy="44" r="2.2" fill="#2b1d14"/>
+                    </svg>
+                </div>
+                <svg class="w-3.5 h-3.5 text-[#b8cde3]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основной контейнер страницы (жёсткая десктопная ширина 1060px) -->
+    <div class="w-[1060px] mx-auto px-4 pt-4 pb-12 flex flex-row gap-4">
+
+        <!-- Левое меню навигации ВК (колонка 1: 165px) -->
+        <nav class="w-[165px] flex-shrink-0">
+            <ul class="flex flex-col space-y-0.5">
+                <li>
+                    <a href="#" onclick="switchTab('profile'); return false;" id="nav-profile" class="vk-nav-item active flex items-center space-x-2.5 px-2.5 py-1.5 whitespace-nowrap">
+                        <svg class="w-4 h-4 text-[#5181b8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                        <span>Моя страница</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="switchTab('news'); return false;" id="nav-news" class="vk-nav-item flex items-center space-x-2.5 px-2.5 py-1.5 whitespace-nowrap">
+                        <svg class="w-4 h-4 text-[#5181b8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"></path></svg>
+                        <span>Новости</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="switchTab('messages'); return false;" id="nav-messages" class="vk-nav-item flex items-center justify-between px-2.5 py-1.5 whitespace-nowrap">
+                        <div class="flex items-center space-x-2.5">
+                            <svg class="w-4 h-4 text-[#5181b8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+                            <span>Сообщения</span>
+                        </div>
+                        <span class="ml-1.5 bg-[#d1dce8] text-[#4a6585] text-[11px] font-semibold px-1.5 py-0.2 rounded-full">2</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="switchTab('friends'); return false;" id="nav-friends" class="vk-nav-item flex items-center space-x-2.5 px-2.5 py-1.5 whitespace-nowrap">
+                        <svg class="w-4 h-4 text-[#5181b8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                        <span>Друзья</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="switchTab('groups'); return false;" id="nav-groups" class="vk-nav-item flex items-center space-x-2.5 px-2.5 py-1.5 whitespace-nowrap">
+                        <svg class="w-4 h-4 text-[#5181b8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                        <span>Сообщества</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="switchTab('photos'); return false;" id="nav-photos" class="vk-nav-item flex items-center space-x-2.5 px-2.5 py-1.5 whitespace-nowrap">
+                        <svg class="w-4 h-4 text-[#5181b8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        <span>Фотографии</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="switchTab('music'); return false;" id="nav-music" class="vk-nav-item flex items-center space-x-2.5 px-2.5 py-1.5 whitespace-nowrap">
+                        <svg class="w-4 h-4 text-[#5181b8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path></svg>
+                        <span>Музыка</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="showToast('Раздел «Видео» пока пуст — кинематограф ещё не изобретён.'); return false;" class="vk-nav-item flex items-center space-x-2.5 px-2.5 py-1.5 whitespace-nowrap">
+                        <svg class="w-4 h-4 text-[#5181b8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                        <span>Видео</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" onclick="showToast('Любимые игры: Шахматы, Штосс, Карты.'); return false;" class="vk-nav-item flex items-center space-x-2.5 px-2.5 py-1.5 whitespace-nowrap">
+                        <svg class="w-4 h-4 text-[#5181b8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span>Игры</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Контентная область профиля (колонки 2 и 3) -->
+        <main id="mainProfileView" class="flex-1 flex flex-row gap-4 min-w-0">
+
+            <!-- Левая узкая колонка профиля (колонка 2: 245px — Аватар, Друзья, Подписки) -->
+            <div class="w-[245px] flex-shrink-0 space-y-4">
+
+                <!-- Блок с аватаром и кнопками -->
+                <div class="vk-card p-3">
+                    <!-- Портрет М. Ю. Лермонтова в гусарском мундире (детализированный SVG по мотивам портрета работы П. Е. Заболотского) -->
+                    <div class="relative w-full aspect-[4/5] rounded-[6px] overflow-hidden bg-[#5d6860] shadow-inner cursor-pointer group" onclick="openPhotoModal(0)">
+                        <svg viewBox="0 0 240 300" class="w-full h-full">
+                            <defs>
+                                <radialGradient id="bgGrad" cx="50%" cy="40%" r="70%">
+                                    <stop offset="0%" stop-color="#7c877c"/>
+                                    <stop offset="100%" stop-color="#3c443e"/>
+                                </radialGradient>
+                                <linearGradient id="faceGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#f7dec4"/>
+                                    <stop offset="60%" stop-color="#ebd0b3"/>
+                                    <stop offset="100%" stop-color="#d4b392"/>
+                                </linearGradient>
+                                <linearGradient id="tunicRed" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#9e2a2b"/>
+                                    <stop offset="50%" stop-color="#b83234"/>
+                                    <stop offset="100%" stop-color="#7d1f20"/>
+                                </linearGradient>
+                            </defs>
+                            <!-- Фон -->
+                            <rect width="240" height="300" fill="url(#bgGrad)"/>
+
+                            <!-- Ментия / Доломан (гусарский мундир Лейб-гвардии Гусарского полка) -->
+                            <path d="M25,295 C25,215 70,192 120,192 C170,192 215,215 215,295 Z" fill="url(#tunicRed)"/>
+                            <!-- Меховая опушка ментии -->
+                            <path d="M40,295 C45,230 72,202 88,195 L100,295 Z" fill="#2c2420"/>
+                            <path d="M200,295 C195,230 168,202 152,195 L140,295 Z" fill="#2c2420"/>
+                            <!-- Воротник-стойка мундира -->
+                            <path d="M88,175 L152,175 L156,204 L84,204 Z" fill="#1e2b3c"/>
+                            <path d="M88,177 L152,177" stroke="#e0b84c" stroke-width="3"/>
+                            <path d="M86,200 L154,200" stroke="#e0b84c" stroke-width="2.5"/>
+
+                            <!-- Золотые гусарские шнуры (бранденбуры) -->
+                            <g stroke="#e0b84c" stroke-width="2.8" fill="none" stroke-linecap="round">
+                                <path d="M92,216 Q120,224 148,216"/>
+                                <path d="M90,234 Q120,242 150,234"/>
+                                <path d="M88,252 Q120,260 152,252"/>
+                                <path d="M86,270 Q120,278 154,270"/>
+                                <path d="M84,288 Q120,294 156,288"/>
+                                <!-- Пуговицы -->
+                                <circle cx="120" cy="220" r="3" fill="#f2cf66"/>
+                                <circle cx="120" cy="238" r="3" fill="#f2cf66"/>
+                                <circle cx="120" cy="256" r="3" fill="#f2cf66"/>
+                                <circle cx="120" cy="274" r="3" fill="#f2cf66"/>
+                            </g>
+
+                            <!-- Эполеты -->
+                            <ellipse cx="62" cy="208" rx="22" ry="9" transform="rotate(-18 62 208)" fill="#e0b84c" stroke="#9e7b24" stroke-width="1.5"/>
+                            <ellipse cx="178" cy="208" rx="22" ry="9" transform="rotate(18 178 208)" fill="#e0b84c" stroke="#9e7b24" stroke-width="1.5"/>
+
+                            <!-- Шея -->
+                            <path d="M98,145 L142,145 L144,180 L96,180 Z" fill="#e2be9b"/>
+
+                            <!-- Голова и лицо -->
+                            <path d="M80,95 C80,55 160,55 160,95 C160,138 143,164 120,164 C97,164 80,138 80,95 Z" fill="url(#faceGrad)"/>
+
+                            <!-- Уши -->
+                            <ellipse cx="78" cy="108" rx="5" ry="11" fill="#e2be9b"/>
+                            <ellipse cx="162" cy="108" rx="5" ry="11" fill="#e2be9b"/>
+
+                            <!-- Высокий лоб и тёмно-каштановые волосы с зачёсом -->
+                            <path d="M77,102 C73,65 92,43 122,43 C152,43 167,65 163,102 C161,82 152,68 124,66 C96,65 82,78 77,102 Z" fill="#3a281d"/>
+                            <path d="M84,65 C98,48 135,44 154,64" stroke="#4f3829" stroke-width="3" fill="none"/>
+
+                            <!-- Выразительные брови -->
+                            <path d="M93,94 Q104,89 113,94" stroke="#3a281d" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+                            <path d="M127,94 Q136,89 147,94" stroke="#3a281d" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+
+                            <!-- Большие тёмные глаза -->
+                            <ellipse cx="104" cy="103" rx="6.5" ry="4" fill="#ffffff"/>
+                            <circle cx="104" cy="103" r="3.4" fill="#2b1b12"/>
+                            <circle cx="105" cy="102" r="1" fill="#ffffff"/>
+
+                            <ellipse cx="136" cy="103" rx="6.5" ry="4" fill="#ffffff"/>
+                            <circle cx="136" cy="103" r="3.4" fill="#2b1b12"/>
+                            <circle cx="137" cy="102" r="1" fill="#ffffff"/>
+
+                            <!-- Нос -->
+                            <path d="M120,98 L117,121 L124,122" stroke="#c49d7b" stroke-width="2" fill="none" stroke-linecap="round"/>
+
+                            <!-- Тонкие гусарские усики -->
+                            <path d="M104,132 Q114,127 120,131 Q126,127 136,132 Q128,134 120,133 Q112,134 104,132 Z" fill="#3a281d"/>
+
+                            <!-- Губы -->
+                            <path d="M111,139 Q120,142 129,139" stroke="#b56b65" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                            <path d="M114,143 Q120,145 126,143" stroke="#cfa184" stroke-width="1.5" fill="none"/>
+                        </svg>
+                        <div class="absolute inset-x-0 bottom-0 bg-black/55 text-white text-[11px] py-1.5 px-2 text-center opacity-0 group-hover:opacity-100 transition">
+                            Открыть портрет
+                        </div>
+                    </div>
+
+                    <!-- Кнопки под аватаром -->
+                    <div class="mt-2.5 space-y-2">
+                        <button onclick="openEditStatusModal()" class="vk-btn-secondary w-full py-1.5 px-3 rounded-[4px] font-medium text-[13px] text-center">
+                            Редактировать
+                        </button>
+                        <button onclick="showToast('Статистика страницы: 1 841 просмотр за месяц • 42 друга • 3 412 подписчиков')" class="vk-btn-secondary w-full py-1.5 px-3 rounded-[4px] font-medium text-[13px] text-center flex items-center justify-center space-x-1.5">
+                            <svg class="w-4 h-4 text-[#6d7f94]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                            <span>Статистика</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Блок Друзья 42 -->
+                <div class="vk-card p-3">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <div class="flex items-center space-x-1.5 cursor-pointer" onclick="switchTab('friends')">
+                            <span class="font-medium text-[#000000]">Друзья</span>
+                            <span class="text-[#818c99]">42</span>
+                        </div>
+                        <span class="text-[#818c99] text-[12px] cursor-pointer hover:underline" onclick="switchTab('friends')">обновления</span>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-x-2 gap-y-3 text-center">
+                        <!-- Друг 1: Александр Пушкин -->
+                        <div class="cursor-pointer group" onclick="showFriendInfo('Александр Пушкин', 'Поэт, камер-юнкер. «Смерть Поэта» посвящена ему.')">
+                            <div class="w-12 h-12 mx-auto rounded-full overflow-hidden bg-[#d9e2ec] border border-gray-200 flex items-center justify-center">
+                                <svg viewBox="0 0 60 60" class="w-full h-full">
+                                    <rect width="60" height="60" fill="#5c6f82"/>
+                                    <path d="M12,60 C12,44 48,44 48,60" fill="#1f2933"/>
+                                    <polygon points="26,44 34,44 30,54" fill="#ffffff"/>
+                                    <circle cx="30" cy="28" r="12" fill="#f2d3b3"/>
+                                    <!-- Кудри и бакенбарды Пушкина -->
+                                    <path d="M16,28 C14,14 46,14 44,28 C46,35 42,39 39,36 C41,28 38,20 30,20 C22,20 19,28 21,36 C18,39 14,35 16,28 Z" fill="#2b1d14"/>
+                                    <circle cx="26" cy="27" r="1.4" fill="#1f140d"/>
+                                    <circle cx="34" cy="27" r="1.4" fill="#1f140d"/>
+                                </svg>
+                            </div>
+                            <p class="mt-1 text-[11.5px] leading-tight text-[#2a5885] group-hover:underline">Александр<br>Пушкин</p>
+                        </div>
+
+                        <!-- Друг 2: Алексей Столыпин (Монго) -->
+                        <div class="cursor-pointer group" onclick="showFriendInfo('Алексей Столыпин (Монго)', 'Двоюродный дядя, ближайший друг, лейб-гвардии гусар, секундант на дуэли.')">
+                            <div class="w-12 h-12 mx-auto rounded-full overflow-hidden bg-[#d9e2ec] border border-gray-200 flex items-center justify-center">
+                                <svg viewBox="0 0 60 60" class="w-full h-full">
+                                    <rect width="60" height="60" fill="#6b7a6e"/>
+                                    <path d="M12,60 C12,44 48,44 48,60" fill="#8c2d2d"/>
+                                    <circle cx="30" cy="28" r="12" fill="#f5d7b8"/>
+                                    <path d="M18,24 C19,14 41,14 42,24 C38,19 22,19 18,24 Z" fill="#4a3525"/>
+                                    <path d="M24,33 Q30,31 36,33" stroke="#4a3525" stroke-width="1.6" fill="none"/>
+                                    <circle cx="26" cy="27" r="1.4" fill="#2b1d14"/>
+                                    <circle cx="34" cy="27" r="1.4" fill="#2b1d14"/>
+                                </svg>
+                            </div>
+                            <p class="mt-1 text-[11.5px] leading-tight text-[#2a5885] group-hover:underline">Алексей<br>Столыпин</p>
+                        </div>
+
+                        <!-- Друг 3: Варвара Лопухина -->
+                        <div class="cursor-pointer group" onclick="showFriendInfo('Варвара Лопухина', 'Возлюбленная и муза поэта, прообраз Веры в романе «Герой нашего времени».')">
+                            <div class="w-12 h-12 mx-auto rounded-full overflow-hidden bg-[#d9e2ec] border border-gray-200 flex items-center justify-center">
+                                <svg viewBox="0 0 60 60" class="w-full h-full">
+                                    <rect width="60" height="60" fill="#826a7a"/>
+                                    <path d="M12,60 C14,45 46,45 48,60" fill="#d8e2dc"/>
+                                    <circle cx="30" cy="28" r="11.5" fill="#fae1cc"/>
+                                    <path d="M18,32 C17,15 43,15 42,32 C41,22 36,19 30,19 C24,19 19,22 18,32 Z" fill="#3d271a"/>
+                                    <circle cx="26" cy="27" r="1.3" fill="#2b1d14"/>
+                                    <circle cx="34" cy="27" r="1.3" fill="#2b1d14"/>
+                                    <path d="M27,33 Q30,35 33,33" stroke="#c96a6a" stroke-width="1.4" fill="none"/>
+                                </svg>
+                            </div>
+                            <p class="mt-1 text-[11.5px] leading-tight text-[#2a5885] group-hover:underline">Варвара<br>Лопухина</p>
+                        </div>
+
+                        <!-- Друг 4: Святослав Раевский -->
+                        <div class="cursor-pointer group" onclick="showFriendInfo('Святослав Раевский', 'Литератор, чиновник, близкий друг петербургской юности.')">
+                            <div class="w-12 h-12 mx-auto rounded-full overflow-hidden bg-[#d9e2ec] border border-gray-200 flex items-center justify-center">
+                                <svg viewBox="0 0 60 60" class="w-full h-full">
+                                    <rect width="60" height="60" fill="#52657a"/>
+                                    <path d="M12,60 C12,44 48,44 48,60" fill="#2b3a4a"/>
+                                    <circle cx="30" cy="28" r="12" fill="#f0cfa8"/>
+                                    <path d="M18,25 C18,14 42,14 42,25 Z" fill="#594230"/>
+                                    <circle cx="26" cy="27" r="1.4" fill="#2b1d14"/>
+                                    <circle cx="34" cy="27" r="1.4" fill="#2b1d14"/>
+                                </svg>
+                            </div>
+                            <p class="mt-1 text-[11.5px] leading-tight text-[#2a5885] group-hover:underline">Святослав<br>Раевский</p>
+                        </div>
+
+                        <!-- Друг 5: Николай Мартынов -->
+                        <div class="cursor-pointer group" onclick="showFriendInfo('Николай Мартынов', 'Отставной майор, соученик по Школе гвардейских подпрапорщиков.')">
+                            <div class="w-12 h-12 mx-auto rounded-full overflow-hidden bg-[#d9e2ec] border border-gray-200 flex items-center justify-center">
+                                <svg viewBox="0 0 60 60" class="w-full h-full">
+                                    <rect width="60" height="60" fill="#635c51"/>
+                                    <path d="M12,60 C12,44 48,44 48,60" fill="#262626"/>
+                                    <circle cx="30" cy="28" r="12" fill="#ebd0b3"/>
+                                    <path d="M18,24 C20,15 40,15 42,24 Z" fill="#33261d"/>
+                                    <path d="M23,33 Q30,31 37,33" stroke="#33261d" stroke-width="1.8" fill="none"/>
+                                    <circle cx="26" cy="27" r="1.4" fill="#1a130e"/>
+                                    <circle cx="34" cy="27" r="1.4" fill="#1a130e"/>
+                                </svg>
+                            </div>
+                            <p class="mt-1 text-[11.5px] leading-tight text-[#2a5885] group-hover:underline">Николай<br>Мартынов</p>
+                        </div>
+
+                        <!-- Друг 6: Виссарион Белинский -->
+                        <div class="cursor-pointer group" onclick="showFriendInfo('Виссарион Белинский', 'Литературный критик, один из первых по достоинству оценивший талант Лермонтова.')">
+                            <div class="w-12 h-12 mx-auto rounded-full overflow-hidden bg-[#d9e2ec] border border-gray-200 flex items-center justify-center">
+                                <svg viewBox="0 0 60 60" class="w-full h-full">
+                                    <rect width="60" height="60" fill="#5e6b73"/>
+                                    <path d="M12,60 C12,44 48,44 48,60" fill="#36393b"/>
+                                    <circle cx="30" cy="28" r="12" fill="#f3d8bc"/>
+                                    <path d="M18,25 C19,14 41,14 42,25 Z" fill="#6e533e"/>
+                                    <circle cx="26" cy="27" r="1.4" fill="#2b1d14"/>
+                                    <circle cx="34" cy="27" r="1.4" fill="#2b1d14"/>
+                                </svg>
+                            </div>
+                            <p class="mt-1 text-[11.5px] leading-tight text-[#2a5885] group-hover:underline">Виссарион<br>Белинский</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Блок Подписки (сообщества) -->
+                <div class="vk-card p-3">
+                    <div class="flex items-center space-x-1.5 mb-2.5 cursor-pointer" onclick="switchTab('groups')">
+                        <span class="font-medium text-[#000000]">Подписки</span>
+                        <span class="text-[#818c99]">5</span>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <div class="flex items-center space-x-2.5 cursor-pointer group" onclick="showToast('Сообщество: Лейб-гвардии Гусарский полк • Царское Село')">
+                            <div class="w-9 h-9 rounded-full bg-[#9e2a2b] text-[#f2cf66] font-bold flex items-center justify-center flex-shrink-0 text-xs">
+                                ЛГ
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-[12.5px] font-medium text-[#2a5885] truncate group-hover:underline">Лейб-гвардии Гусарский полк</p>
+                                <p class="text-[11px] text-[#818c99] truncate">Военная служба и честь</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center space-x-2.5 cursor-pointer group" onclick="showToast('Сообщество: Кавказский корпус • Служба на Кавказе')">
+                            <div class="w-9 h-9 rounded-full bg-[#4a76a8] text-white font-bold flex items-center justify-center flex-shrink-0 text-xs">
+                                КК
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-[12.5px] font-medium text-[#2a5885] truncate group-hover:underline">Кавказский корпус</p>
+                                <p class="text-[11px] text-[#818c99] truncate">Пятигорск, Тифлис, Ставрополь</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center space-x-2.5 cursor-pointer group" onclick="showToast('Сообщество: Журнал «Современник» • Литературное издание')">
+                            <div class="w-9 h-9 rounded-full bg-[#2c3e50] text-white font-serif font-bold flex items-center justify-center flex-shrink-0 text-sm">
+                                С
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-[12.5px] font-medium text-[#2a5885] truncate group-hover:underline">Журнал «Современник»</p>
+                                <p class="text-[11px] text-[#818c99] truncate">Литература и критика</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center space-x-2.5 cursor-pointer group" onclick="showToast('Сообщество: Дуэльный клуб • Кодекс чести')">
+                            <div class="w-9 h-9 rounded-full bg-[#5c6b73] text-white font-bold flex items-center justify-center flex-shrink-0 text-xs">
+                                ДК
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-[12.5px] font-medium text-[#2a5885] truncate group-hover:underline">Дуэльный клуб</p>
+                                <p class="text-[11px] text-[#818c99] truncate">К барьеру, господа</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center space-x-2.5 cursor-pointer group" onclick="showToast('Сообщество: Любители шахмат и живописи')">
+                            <div class="w-9 h-9 rounded-full bg-[#6b705c] text-white font-bold flex items-center justify-center flex-shrink-0 text-xs">
+                                ШЖ
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-[12.5px] font-medium text-[#2a5885] truncate group-hover:underline">Любители шахмат и живописи</p>
+                                <p class="text-[11px] text-[#818c99] truncate">Этюды и партии</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Правая широкая колонка профиля (колонка 3: основная информация, фото, аудио, стена) -->
+            <div class="flex-1 min-w-0 space-y-4">
+
+                <!-- Основная информация профиля -->
+                <div class="vk-card p-4">
+                    <div class="flex items-start justify-between border-b border-[#e7e8ec] pb-3">
+                        <div>
+                            <h1 class="text-[19px] font-normal text-[#000000] leading-snug">Михаил Лермонтов</h1>
+                            <p id="profileStatusText" onclick="openEditStatusModal()" class="text-[13px] text-[#000000] mt-0.5 cursor-pointer hover:bg-[#f5f6f8] px-1 -mx-1 rounded transition" title="Нажмите, чтобы изменить статус">
+                                И скучно, и грустно, и некому руку подать... В поисках бури.
+                            </p>
+                        </div>
+                        <span class="text-[12.5px] text-[#818c99] flex-shrink-0 ml-2">online</span>
+                    </div>
+
+                    <!-- Анкетные данные -->
+                    <div class="pt-3 space-y-2 text-[13px]">
+                        <div class="flex flex-row">
+                            <span class="w-40 text-[#818c99] flex-shrink-0">День рождения:</span>
+                            <span class="text-[#2a5885]">15 октября 1814 г.</span>
+                        </div>
+                        <div class="flex flex-row">
+                            <span class="w-40 text-[#818c99] flex-shrink-0">Родной город:</span>
+                            <span class="text-[#2a5885]">Москва</span>
+                        </div>
+                        <div class="flex flex-row">
+                            <span class="w-40 text-[#818c99] flex-shrink-0">Место работы:</span>
+                            <span class="text-[#2a5885]">Лейб-гвардии Гусарский полк (Тенгинский пехотный полк)</span>
+                        </div>
+                        <div class="flex flex-row">
+                            <span class="w-40 text-[#818c99] flex-shrink-0">Интересы:</span>
+                            <span class="text-[#000000]">Поэзия, живопись, Кавказ, музыка (скрипка, фортепиано), шахматы, дуэли</span>
+                        </div>
+                        <div class="flex flex-row">
+                            <span class="w-40 text-[#818c99] flex-shrink-0">Любимая музыка:</span>
+                            <span class="text-[#000000]">Бетховен, Шуберт, Шопен, кавказские народные напевы</span>
+                        </div>
+                        <div class="flex flex-row">
+                            <span class="w-40 text-[#818c99] flex-shrink-0">О себе:</span>
+                            <span class="text-[#000000]">Поэт, прозаик, драматург, художник и офицер. Автор романа «Герой нашего времени».</span>
+                        </div>
+                    </div>
+
+                    <!-- Счётчики внизу карточки профиля -->
+                    <div class="mt-4 pt-3 border-t border-[#e7e8ec] grid grid-cols-4 text-center">
+                        <div class="cursor-pointer group" onclick="switchTab('friends')">
+                            <div class="text-[19px] text-[#2a5885] leading-tight">42</div>
+                            <div class="text-[12px] text-[#818c99] group-hover:text-[#2a5885]">друга</div>
+                        </div>
+                        <div class="cursor-pointer group" onclick="showToast('3 412 подписчиков из Петербурга, Москвы и Пятигорска')">
+                            <div class="text-[19px] text-[#2a5885] leading-tight">3 412</div>
+                            <div class="text-[12px] text-[#818c99] group-hover:text-[#2a5885]">подписчиков</div>
+                        </div>
+                        <div class="cursor-pointer group" onclick="switchTab('photos')">
+                            <div class="text-[19px] text-[#2a5885] leading-tight">4</div>
+                            <div class="text-[12px] text-[#818c99] group-hover:text-[#2a5885]">фотографии</div>
+                        </div>
+                        <div class="cursor-pointer group" onclick="switchTab('music')">
+                            <div class="text-[19px] text-[#2a5885] leading-tight">4</div>
+                            <div class="text-[12px] text-[#818c99] group-hover:text-[#2a5885]">аудиозаписи</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Блок «Мои фотографии» (4 иллюстрации в стиле акварелей Лермонтова) -->
+                <div class="vk-card p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center space-x-1.5 cursor-pointer" onclick="switchTab('photos')">
+                            <span class="font-medium text-[#000000]">Мои фотографии</span>
+                            <span class="text-[#818c99]">4</span>
+                        </div>
+                        <span class="text-[12px] text-[#818c99] cursor-pointer hover:underline" onclick="switchTab('photos')">показать все</span>
+                    </div>
+
+                    <div class="grid grid-cols-4 gap-2">
+                        <!-- Картина 1: Вид Пятигорска и горы Машук -->
+                        <div class="cursor-pointer group" onclick="openPhotoModal(1)">
+                            <div class="aspect-[4/3] rounded-[4px] overflow-hidden border border-gray-200 relative">
+                                <svg viewBox="0 0 200 150" class="w-full h-full group-hover:scale-105 transition duration-300">
+                                    <defs>
+                                        <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#a8c6df"/>
+                                            <stop offset="100%" stop-color="#f3e5d0"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <rect width="200" height="150" fill="url(#sky1)"/>
+                                    <!-- Дальний хребет Кавказа и Эльбрус -->
+                                    <polygon points="0,95 35,68 65,86 105,52 140,84 175,65 200,88 200,150 0,150" fill="#b8c9d9"/>
+                                    <polygon points="92,63 105,52 118,63 110,66 105,61 100,66" fill="#ffffff"/>
+                                    <!-- Гора Машук -->
+                                    <path d="M20,120 Q85,55 155,120 Z" fill="#6f8f6b"/>
+                                    <path d="M55,120 Q95,70 155,120 Z" fill="#597856"/>
+                                    <!-- Домики Пятигорска у подножия -->
+                                    <rect x="45" y="114" width="12" height="7" fill="#f5ebe0"/>
+                                    <polygon points="44,114 51,109 58,114" fill="#b56557"/>
+                                    <rect x="65" y="116" width="14" height="7" fill="#f5ebe0"/>
+                                    <polygon points="64,116 72,111 80,116" fill="#b56557"/>
+                                    <rect x="90" y="115" width="10" height="7" fill="#f5ebe0"/>
+                                    <!-- Передний план -->
+                                    <path d="M0,122 Q100,115 200,125 L200,150 L0,150 Z" fill="#4a6344"/>
+                                </svg>
+                            </div>
+                            <p class="mt-1 text-[11.5px] text-[#2a5885] leading-tight group-hover:underline">Вид Пятигорска и горы Машук</p>
+                        </div>
+
+                        <!-- Картина 2: Военно-Грузинская дорога -->
+                        <div class="cursor-pointer group" onclick="openPhotoModal(2)">
+                            <div class="aspect-[4/3] rounded-[4px] overflow-hidden border border-gray-200 relative">
+                                <svg viewBox="0 0 200 150" class="w-full h-full group-hover:scale-105 transition duration-300">
+                                    <rect width="200" height="150" fill="#cad8e3"/>
+                                    <!-- Ущелье -->
+                                    <polygon points="0,20 85,115 0,150" fill="#5c6358"/>
+                                    <polygon points="200,15 110,115 200,150" fill="#495246"/>
+                                    <!-- Река Терек и извилистая дорога -->
+                                    <path d="M95,115 Q82,130 60,150 L135,150 Q112,130 102,115 Z" fill="#89a8b8"/>
+                                    <path d="M100,115 Q115,132 145,150 L165,150 Q125,130 103,115 Z" fill="#c7b299"/>
+                                    <!-- Сторожевая башня на скале -->
+                                    <rect x="136" y="54" width="10" height="22" fill="#9c8c7a"/>
+                                    <polygon points="135,54 141,47 147,54" fill="#6e5d4f"/>
+                                </svg>
+                            </div>
+                            <p class="mt-1 text-[11.5px] text-[#2a5885] leading-tight group-hover:underline">Военно-Грузинская дорога</p>
+                        </div>
+
+                        <!-- Картина 3: Вид Тифлиса -->
+                        <div class="cursor-pointer group" onclick="openPhotoModal(3)">
+                            <div class="aspect-[4/3] rounded-[4px] overflow-hidden border border-gray-200 relative">
+                                <svg viewBox="0 0 200 150" class="w-full h-full group-hover:scale-105 transition duration-300">
+                                    <rect width="200" height="150" fill="#e8d8c3"/>
+                                    <!-- Горы над городом и крепость Нарикала -->
+                                    <path d="M0,75 Q65,30 145,65 L200,55 L200,150 L0,150 Z" fill="#8c7b6b"/>
+                                    <rect x="65" y="42" width="24" height="10" fill="#6b5b4e"/>
+                                    <!-- Река Кура -->
+                                    <path d="M0,105 Q100,98 200,112 L200,132 Q100,118 0,125 Z" fill="#7d9eb2"/>
+                                    <!-- Дома на обрыве -->
+                                    <rect x="20" y="82" width="22" height="18" fill="#d9c2a3"/>
+                                    <rect x="48" y="85" width="26" height="16" fill="#cbb08d"/>
+                                    <rect x="85" y="80" width="20" height="20" fill="#dfc9ac"/>
+                                    <polygon points="118,86 126,72 134,86" fill="#a8644f"/>
+                                </svg>
+                            </div>
+                            <p class="mt-1 text-[11.5px] text-[#2a5885] leading-tight group-hover:underline">Вид Тифлиса</p>
+                        </div>
+
+                        <!-- Картина 4: Крестовый перевал -->
+                        <div class="cursor-pointer group" onclick="openPhotoModal(4)">
+                            <div class="aspect-[4/3] rounded-[4px] overflow-hidden border border-gray-200 relative">
+                                <svg viewBox="0 0 200 150" class="w-full h-full group-hover:scale-105 transition duration-300">
+                                    <rect width="200" height="150" fill="#6b8299"/>
+                                    <!-- Облака и снежные вершины -->
+                                    <polygon points="0,110 55,35 110,95 155,28 200,95 200,150 0,150" fill="#edf2f7"/>
+                                    <polygon points="55,35 78,95 30,95" fill="#cbd5e0"/>
+                                    <polygon points="155,28 180,95 130,95" fill="#cbd5e0"/>
+                                    <!-- Каменный крест на перевале -->
+                                    <rect x="96" y="84" width="6" height="24" fill="#4a5568"/>
+                                    <rect x="90" y="90" width="18" height="5" fill="#4a5568"/>
+                                    <path d="M0,112 Q100,104 200,118 L200,150 L0,150 Z" fill="#525d66"/>
+                                </svg>
+                            </div>
+                            <p class="mt-1 text-[11.5px] text-[#2a5885] leading-tight group-hover:underline">Крестовый перевал</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Блок «Аудиозаписи» (интерактивный мини-плеер) -->
+                <div class="vk-card p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center space-x-1.5 cursor-pointer" onclick="switchTab('music')">
+                            <span class="font-medium text-[#000000]">Аудиозаписи</span>
+                            <span class="text-[#818c99]">4</span>
+                        </div>
+                        <span id="playerStatusLabel" class="text-[12px] text-[#5181b8] font-medium">Нажмите на трек для прослушивания</span>
+                    </div>
+
+                    <div id="audioListContainer" class="space-y-1.5">
+                        <!-- Список генерируется через JS -->
+                    </div>
+                </div>
+
+                <!-- Форма создания новой записи на стене -->
+                <div class="vk-card p-3">
+                    <div class="flex items-start space-x-3">
+                        <div class="w-8 h-8 rounded-full bg-[#9e2a2b] text-[#f2cf66] font-bold flex items-center justify-center flex-shrink-0 text-xs">
+                            МЛ
+                        </div>
+                        <div class="flex-1">
+                            <textarea id="newPostInput" rows="2" placeholder="Что у вас нового, Михаил Юрьевич?" class="w-full resize-none border-0 focus:ring-0 focus:outline-none text-[13px] placeholder-[#818c99]"></textarea>
+                            <div class="flex items-center justify-between pt-2 border-t border-[#e7e8ec] mt-1">
+                                <div class="flex items-center space-x-2 text-[#818c99]">
+                                    <button onclick="insertPoemSnippet()" class="text-[12px] text-[#2a5885] hover:underline flex items-center space-x-1">
+                                        <span>+ Добавить строфу</span>
+                                    </button>
+                                </div>
+                                <button onclick="publishNewPost()" class="vk-btn-primary px-4 py-1.5 rounded-[4px] font-medium text-[12.5px]">
+                                    Опубликовать
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Стена с постами -->
+                <div class="space-y-4">
+                    <!-- Заголовок стены -->
+                    <div class="vk-card px-4 py-2.5 flex items-center justify-between">
+                        <div class="flex space-x-4 text-[13px]">
+                            <button onclick="filterPostsByType('all')" id="wallTabAll" class="font-medium text-[#2a5885] border-b-2 border-[#5181b8] pb-1 -mb-2.5">Все записи</button>
+                            <button onclick="filterPostsByType('own')" id="wallTabOwn" class="text-[#656565] hover:text-[#2a5885] pb-1 -mb-2.5">Записи Михаила</button>
+                        </div>
+                        <span class="text-[#818c99] text-[12px]" id="postsCountBadge">3 записи</span>
+                    </div>
+
+                    <!-- Контейнер постов -->
+                    <div id="wallPostsContainer" class="space-y-4">
+                        <!-- Посты рендерятся через JS -->
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+        <!-- Дополнительная вкладка (когда выбраны Сообщения / Новости в левом меню) -->
+        <section id="secondaryTabView" class="hidden flex-1 min-w-0 space-y-4">
+            <div class="vk-card p-4" id="secondaryTabContent">
+                <!-- Содержимое вкладки подставляется динамически -->
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Модальное окно для просмотра фотографий / акварелей -->
+    <div id="photoModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="closePhotoModal(event)">
+        <div class="bg-white rounded-[8px] max-w-2xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+            <div class="bg-[#222222] p-4 flex items-center justify-center min-h-[360px]" id="modalImageContainer">
+                <!-- Иллюстрация -->
+            </div>
+            <div class="p-4 flex flex-row items-center justify-between gap-3 bg-white">
+                <div>
+                    <h3 id="modalPhotoTitle" class="font-semibold text-[15px] text-[#000000]"></h3>
+                    <p id="modalPhotoDesc" class="text-[13px] text-[#656565] mt-0.5"></p>
+                </div>
+                <button onclick="closePhotoModal()" class="vk-btn-secondary px-4 py-1.5 rounded-[4px] font-medium text-[13px] self-center">
+                    Закрыть
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно редактирования статуса -->
+    <div id="statusModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="closeStatusModal(event)">
+        <div class="bg-white rounded-[8px] max-w-md w-full p-4 shadow-xl" onclick="event.stopPropagation()">
+            <h3 class="font-semibold text-[15px] text-[#000000] mb-3">Изменить статус</h3>
+            <input type="text" id="statusInputField" class="w-full border border-[#d3d9de] rounded-[4px] px-3 py-2 text-[13px] focus:outline-none focus:border-[#5181b8]">
+            <div class="flex justify-end space-x-2 mt-4">
+                <button onclick="closeStatusModal()" class="vk-btn-secondary px-4 py-1.5 rounded-[4px] text-[13px]">Отмена</button>
+                <button onclick="saveStatus()" class="vk-btn-primary px-4 py-1.5 rounded-[4px] text-[13px] font-medium">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Всплывающее уведомление (Toast) -->
+    <div id="toastNotification" class="fixed bottom-4 left-4 z-50 bg-[#2c3e50] text-white px-4 py-2.5 rounded-[6px] shadow-lg text-[13px] transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none max-w-sm">
+    </div>
+
+    <script>
+        // --- ДАННЫЕ ПРОФИЛЯ ---
+
+        // 1. Аудиозаписи с нотами для синтезатора Tone.js
+        const tracks = [
+            {
+                id: 0,
+                artist: 'Людвиг ван Бетховен',
+                title: 'Лунная соната (Adagio sostenuto)',
+                duration: '5:18',
+                notes: ['G#3', 'C#4', 'E4', 'G#3', 'C#4', 'E4', 'G#3', 'C#4', 'E4', 'A3', 'C#4', 'E4']
+            },
+            {
+                id: 1,
+                artist: 'Фредерик Шопен',
+                title: 'Ноктюрн ми-бемоль мажор (Op. 9 No. 2)',
+                duration: '4:32',
+                notes: ['Bb3', 'G4', 'F4', 'G4', 'F4', 'Eb4', 'Bb3', 'C4', 'Eb4', 'G4']
+            },
+            {
+                id: 2,
+                artist: 'Народная музыка',
+                title: 'Кавказская лезгинка',
+                duration: '3:14',
+                notes: ['A4', 'E4', 'A4', 'B4', 'C5', 'B4', 'A4', 'G#4', 'A4', 'E4']
+            },
+            {
+                id: 3,
+                artist: 'Михаил Лермонтов',
+                title: 'Казачья колыбельная песня (романс)',
+                duration: '3:45',
+                notes: ['D4', 'F4', 'A4', 'G4', 'F4', 'E4', 'D4', 'E4', 'F4', 'D4']
+            }
+        ];
+
+        let currentTrackIndex = null;
+        let isPlaying = false;
+        let synth = null;
+        let noteLoop = null;
+
+        // 2. Фотографии и акварели для модального просмотра
+        const galleryItems = [
+            {
+                title: 'Портрет М. Ю. Лермонтова в ментике Лейб-гвардии Гусарского полка',
+                desc: 'Работа художника П. Е. Заболотского (1837 г.). Холст, масло.',
+                svg: `<svg viewBox="0 0 240 300" class="h-72 w-auto rounded">
+                        <rect width="240" height="300" fill="#5d6860"/>
+                        <path d="M25,295 C25,215 70,192 120,192 C170,192 215,215 215,295 Z" fill="#9e2a2b"/>
+                        <path d="M88,175 L152,175 L156,204 L84,204 Z" fill="#1e2b3c"/>
+                        <path d="M92,216 Q120,224 148,216 M90,234 Q120,242 150,234 M88,252 Q120,260 152,252" stroke="#e0b84c" stroke-width="3" fill="none"/>
+                        <path d="M98,145 L142,145 L144,180 L96,180 Z" fill="#e2be9b"/>
+                        <path d="M80,95 C80,55 160,55 160,95 C160,138 143,164 120,164 C97,164 80,138 80,95 Z" fill="#f2d6b8"/>
+                        <path d="M77,102 C73,65 92,43 122,43 C152,43 167,65 163,102 C161,82 152,68 124,66 C96,65 82,78 77,102 Z" fill="#3a281d"/>
+                        <circle cx="104" cy="103" r="3.4" fill="#2b1b12"/>
+                        <circle cx="136" cy="103" r="3.4" fill="#2b1b12"/>
+                        <path d="M104,132 Q114,127 120,131 Q126,127 136,132" stroke="#3a281d" stroke-width="2.5" fill="none"/>
+                      </svg>`
+            },
+            {
+                title: 'Вид Пятигорска и горы Машук',
+                desc: 'Акварель и карандашный набросок с натуры. Лето 1841 года.',
+                svg: `<svg viewBox="0 0 400 280" class="w-full max-w-lg rounded">
+                        <rect width="400" height="280" fill="#b8d0e6"/>
+                        <polygon points="0,180 70,125 130,160 210,95 280,155 350,120 400,165 400,280 0,280" fill="#cbd8e6"/>
+                        <polygon points="184,116 210,95 236,116 220,122 210,112 200,122" fill="#ffffff"/>
+                        <path d="M40,225 Q170,100 310,225 Z" fill="#6f8f6b"/>
+                        <rect x="90" y="212" width="24" height="14" fill="#f5ebe0"/>
+                        <polygon points="88,212 102,202 116,212" fill="#b56557"/>
+                        <rect x="135" y="215" width="28" height="14" fill="#f5ebe0"/>
+                        <polygon points="133,215 149,205 165,215" fill="#b56557"/>
+                        <path d="M0,228 Q200,215 400,232 L400,280 L0,280 Z" fill="#4a6344"/>
+                      </svg>`
+            },
+            {
+                title: 'Военно-Грузинская дорога',
+                desc: 'Дарьяльское ущелье, река Терек и сторожевая башня. Акварель М. Ю. Лермонтова.',
+                svg: `<svg viewBox="0 0 400 280" class="w-full max-w-lg rounded">
+                        <rect width="400" height="280" fill="#cad8e3"/>
+                        <polygon points="0,35 170,215 0,280" fill="#5c6358"/>
+                        <polygon points="400,25 220,215 400,280" fill="#495246"/>
+                        <path d="M190,215 Q164,242 120,280 L270,280 Q224,242 204,215 Z" fill="#89a8b8"/>
+                        <rect x="272" y="102" width="20" height="44" fill="#9c8c7a"/>
+                        <polygon points="270,102 282,88 294,102" fill="#6e5d4f"/>
+                      </svg>`
+            },
+            {
+                title: 'Вид Тифлиса',
+                desc: 'Вид на старый город, реку Куру и крепость Нарикала. Бумага, акварель.',
+                svg: `<svg viewBox="0 0 400 280" class="w-full max-w-lg rounded">
+                        <rect width="400" height="280" fill="#e8d8c3"/>
+                        <path d="M0,140 Q130,55 290,120 L400,102 L400,280 L0,280 Z" fill="#8c7b6b"/>
+                        <rect x="130" y="78" width="48" height="20" fill="#6b5b4e"/>
+                        <path d="M0,195 Q200,182 400,208 L400,248 Q200,222 0,235 Z" fill="#7d9eb2"/>
+                        <rect x="40" y="152" width="44" height="36" fill="#d9c2a3"/>
+                        <rect x="96" y="158" width="52" height="32" fill="#cbb08d"/>
+                      </svg>`
+            },
+            {
+                title: 'Крестовый перевал',
+                desc: 'Высокогорный перевал Главного Кавказского хребта. Акварель, 1837 г.',
+                svg: `<svg viewBox="0 0 400 280" class="w-full max-w-lg rounded">
+                        <rect width="400" height="280" fill="#6b8299"/>
+                        <polygon points="0,205 110,65 220,175 310,52 400,175 400,280 0,280" fill="#edf2f7"/>
+                        <rect x="192" y="156" width="12" height="48" fill="#4a5568"/>
+                        <rect x="180" y="168" width="36" height="10" fill="#4a5568"/>
+                        <path d="M0,208 Q200,194 400,220 L400,280 L0,280 Z" fill="#525d66"/>
+                      </svg>`
+            }
+        ];
+
+        // 3. Посты на стене (грамотный текст без единой опечатки)
+        let wallPosts = [
+            {
+                id: 1,
+                author: 'Михаил Лермонтов',
+                date: '15 июля 1841 в 17:30',
+                text: `Выхожу один я на дорогу;\nСквозь туман кремнистый путь блестит;\nНочь тиха. Пустыня внемлет богу,\nИ звезда с звездою говорит.`,
+                illustration: 'night-mountains',
+                likes: 184,
+                liked: true,
+                views: '4.2K',
+                comments: [
+                    { author: 'Виссарион Белинский', text: 'Необыкновенная глубина и музыкальность стиха, Михаил Юрьевич!' },
+                    { author: 'Варвара Лопухина', text: 'Берегите себя в Пятигорске...' }
+                ]
+            },
+            {
+                id: 2,
+                author: 'Михаил Лермонтов',
+                date: '20 мая 1841 в 14:15',
+                text: `Снова в Пятигорске. Здесь у подножия Машука дышится легче, но светская скука та же. Набросал сегодня пару акварелей с видом на Эльбрус.`,
+                illustration: 'elbrus-watercolor',
+                likes: 96,
+                liked: false,
+                views: '2.8K',
+                comments: [
+                    { author: 'Алексей Столыпин', text: 'Жду тебя вечером на бульваре, Мишель!' }
+                ]
+            },
+            {
+                id: 3,
+                author: 'Михаил Лермонтов',
+                date: '26 августа 1837 в 19:00',
+                text: `К 25-летию Бородинского сражения:\n\n— Скажи-ка, дядя, ведь не даром\nМосква, спаленная пожаром,\nФранцузу отдана?\nВедь были ж схватки боевые,\nДа, говорят, еще какие!\nНедаром помнит вся Россия\nПро день Бородина!`,
+                illustration: null,
+                likes: 312,
+                liked: true,
+                views: '8.9K',
+                comments: [
+                    { author: 'Святослав Раевский', text: 'Вся читающая Россия повторяет эти строки наизусть!' }
+                ]
+            }
+        ];
+
+        // --- РЕНДЕРИНГ АУДИОЗАПИСЕЙ ---
+        function renderAudioList() {
+            const container = document.getElementById('audioListContainer');
+            container.innerHTML = tracks.map((track, idx) => {
+                const active = (currentTrackIndex === idx && isPlaying);
+                return `
+                    <div onclick="toggleAudio(${idx})" class="flex items-center justify-between p-2 rounded-[6px] cursor-pointer transition ${active ? 'bg-[#e5ebf1]' : 'hover:bg-[#f5f6f8]'}">
+                        <div class="flex items-center space-x-3 min-w-0">
+                            <button class="w-7 h-7 rounded-full bg-[#5181b8] text-white flex items-center justify-center flex-shrink-0 shadow-sm">
+                                ${active
+                                    ? '<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>'
+                                    : '<svg class="w-3.5 h-3.5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20"/></svg>'
+                                }
+                            </button>
+                            <div class="truncate">
+                                <span class="font-medium text-[#2a5885]">${track.artist}</span>
+                                <span class="text-[#818c99]"> — </span>
+                                <span class="text-[#000000]">${track.title}</span>
+                            </div>
+                        </div>
+                        <span class="text-[12px] text-[#818c99] ml-2 flex-shrink-0">${track.duration}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- СИНТЕЗАТОР МУЗЫКИ (Tone.js) ---
+        async function toggleAudio(index) {
+            try {
+                await Tone.start();
+                if (!synth) {
+                    synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.08, decay: 0.2, sustain: 0.4, release: 1.2 }
+                    }).toDestination();
+                    synth.volume.value = -10;
+                }
+
+                if (currentTrackIndex === index && isPlaying) {
+                    stopAudio();
+                    return;
+                }
+
+                stopAudio();
+                currentTrackIndex = index;
+                isPlaying = true;
+                const track = tracks[index];
+
+                document.getElementById('playerStatusLabel').textContent = `Играет: ${track.title}`;
+                document.getElementById('headerTrackName').textContent = track.title;
+                renderAudioList();
+
+                let step = 0;
+                noteLoop = setInterval(() => {
+                    if (!isPlaying) return;
+                    const note = track.notes[step % track.notes.length];
+                    synth.triggerAttackRelease(note, '4n');
+                    step++;
+                }, 480);
+
+            } catch (err) {
+                console.error(err);
+                showToast(`Воспроизведение: ${tracks[index].artist} — ${tracks[index].title}`);
+            }
+        }
+
+        function stopAudio() {
+            isPlaying = false;
+            if (noteLoop) {
+                clearInterval(noteLoop);
+                noteLoop = null;
+            }
+            document.getElementById('playerStatusLabel').textContent = 'Пауза';
+            renderAudioList();
+        }
+
+        // --- ИЛЛЮСТРАЦИИ К ПОСТАМ ---
+        function getPostIllustrationSVG(type) {
+            if (type === 'night-mountains') {
+                return `
+                    <div class="mt-3 rounded-[6px] overflow-hidden border border-gray-200">
+                        <svg viewBox="0 0 600 240" class="w-full h-auto block">
+                            <defs>
+                                <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#0b132b"/>
+                                    <stop offset="60%" stop-color="#1c2541"/>
+                                    <stop offset="100%" stop-color="#3a506b"/>
+                                </linearGradient>
+                            </defs>
+                            <rect width="600" height="240" fill="url(#nightSky)"/>
+                            <!-- Звёзды -->
+                            <circle cx="90" cy="40" r="1.5" fill="#ffffff"/>
+                            <circle cx="160" cy="70" r="1.2" fill="#e0fbfc"/>
+                            <circle cx="240" cy="30" r="2" fill="#ffffff"/>
+                            <circle cx="320" cy="55" r="2.6" fill="#fff3b0"/>
+                            <circle cx="410" cy="35" r="1.4" fill="#ffffff"/>
+                            <circle cx="490" cy="65" r="1.8" fill="#ffffff"/>
+                            <circle cx="540" cy="28" r="1.3" fill="#ffffff"/>
+                            <!-- Силуэты гор -->
+                            <polygon points="0,200 110,115 210,175 330,90 450,170 540,110 600,155 600,240 0,240" fill="#1b263b"/>
+                            <polygon points="0,215 150,155 290,205 430,145 600,200 600,240 0,240" fill="#0d1b2a"/>
+                            <!-- Серебристый туман и кремнистый путь -->
+                            <path d="M230,240 Q285,205 315,180 Q330,205 385,240 Z" fill="#778da9" opacity="0.45"/>
+                        </svg>
+                    </div>
+                `;
+            }
+            if (type === 'elbrus-watercolor') {
+                return `
+                    <div class="mt-3 rounded-[6px] overflow-hidden border border-gray-200">
+                        <svg viewBox="0 0 600 230" class="w-full h-auto block">
+                            <defs>
+                                <linearGradient id="morningSky" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#98c1d9"/>
+                                    <stop offset="100%" stop-color="#f4e8d8"/>
+                                </linearGradient>
+                            </defs>
+                            <rect width="600" height="230" fill="url(#morningSky)"/>
+                            <!-- Двуглавый Эльбрус -->
+                            <polygon points="120,175 255,55 300,85 345,50 480,175" fill="#e0fbfc"/>
+                            <polygon points="120,175 255,55 280,175" fill="#c2d6e8"/>
+                            <polygon points="345,50 370,175 480,175" fill="#b0c7de"/>
+                            <!-- Зелёные предгорья Машука -->
+                            <path d="M0,185 Q180,135 360,180 T600,165 L600,230 L0,230 Z" fill="#6b8e67"/>
+                            <path d="M0,200 Q260,170 600,205 L600,230 L0,230 Z" fill="#4f704b"/>
+                        </svg>
+                    </div>
+                `;
+            }
+            return '';
+        }
+
+        // --- РЕНДЕРИНГ СТЕНЫ ---
+        function renderWallPosts(filterText = '') {
+            const container = document.getElementById('wallPostsContainer');
+            const filtered = wallPosts.filter(p =>
+                p.text.toLowerCase().includes(filterText.toLowerCase()) ||
+                p.author.toLowerCase().includes(filterText.toLowerCase())
+            );
+
+            document.getElementById('postsCountBadge').textContent = `${filtered.length} ${getPlural(filtered.length, 'запись', 'записи', 'записей')}`;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="vk-card p-8 text-center text-[#818c99]">Записи не найдены</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(post => `
+                <article class="vk-card p-4">
+                    <!-- Шапка поста -->
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-2.5">
+                            <div class="w-10 h-10 rounded-full bg-[#9e2a2b] text-[#f2cf66] font-bold flex items-center justify-center flex-shrink-0 text-sm">
+                                МЛ
+                            </div>
+                            <div>
+                                <div class="font-medium text-[#2a5885] hover:underline cursor-pointer">${post.author}</div>
+                                <div class="text-[12px] text-[#818c99]">${post.date}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Текст поста -->
+                    <div class="mt-3 text-[13.5px] leading-[1.5] text-[#000000] whitespace-pre-line">${post.text}</div>
+
+                    <!-- Иллюстрация -->
+                    ${getPostIllustrationSVG(post.illustration)}
+
+                    <!-- Панель лайков и репостов -->
+                    <div class="mt-3 pt-2.5 border-t border-[#e7e8ec] flex items-center justify-between">
+                        <div class="flex items-center space-x-2">
+                            <button onclick="toggleLike(${post.id})" class="like-btn ${post.liked ? 'liked' : 'bg-[#f0f2f5] text-[#626d7a] hover:bg-[#e5e8ed]'} px-3 py-1.5 rounded-full flex items-center space-x-1.5 transition font-medium text-[12.5px]">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                                </svg>
+                                <span>${post.likes}</span>
+                            </button>
+
+                            <button onclick="focusCommentInput(${post.id})" class="bg-[#f0f2f5] text-[#626d7a] hover:bg-[#e5e8ed] px-3 py-1.5 rounded-full flex items-center space-x-1.5 transition font-medium text-[12.5px]">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                                </svg>
+                                <span>${post.comments.length}</span>
+                            </button>
+
+                            <button onclick="showToast('Запись отправлена в личные сообщения')" class="bg-[#f0f2f5] text-[#626d7a] hover:bg-[#e5e8ed] px-3 py-1.5 rounded-full flex items-center space-x-1 transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="flex items-center space-x-1 text-[#818c99] text-[12px]">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                            </svg>
+                            <span>${post.views}</span>
+                        </div>
+                    </div>
+
+                    <!-- Комментарии -->
+                    <div class="mt-3 pt-2 border-t border-[#e7e8ec] space-y-2.5">
+                        ${post.comments.map(c => `
+                            <div class="flex items-start space-x-2 text-[12.5px]">
+                                <div class="w-7 h-7 rounded-full bg-[#e5ebf1] text-[#4a76a8] font-bold flex items-center justify-center flex-shrink-0 text-[11px]">
+                                    ${c.author.split(' ').map(w => w[0]).join('')}
+                                </div>
+                                <div class="flex-1">
+                                    <span class="font-medium text-[#2a5885]">${c.author}</span>
+                                    <p class="text-[#000000] leading-snug">${c.text}</p>
+                                </div>
+                            </div>
+                        `).join('')}
+
+                        <!-- Поле добавления комментария -->
+                        <div class="flex items-center space-x-2 pt-1">
+                            <input type="text" id="commentInput-${post.id}" onkeypress="if(event.key==='Enter') addComment(${post.id})" placeholder="Написать комментарий..." class="flex-1 border border-[#d3d9de] rounded-[4px] px-2.5 py-1 text-[12.5px] focus:outline-none focus:border-[#5181b8]">
+                            <button onclick="addComment(${post.id})" class="text-[#5181b8] hover:text-[#2a5885] p-1" title="Отправить">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // --- ИНТЕРАКТИВНЫЕ ДЕЙСТВИЯ ---
+
+        function toggleLike(postId) {
+            const post = wallPosts.find(p => p.id === postId);
+            if (!post) return;
+            post.liked = !post.liked;
+            post.likes += post.liked ? 1 : -1;
+            renderWallPosts(document.getElementById('globalSearch').value);
+        }
+
+        function focusCommentInput(postId) {
+            const input = document.getElementById(`commentInput-${postId}`);
+            if (input) input.focus();
+        }
+
+        function addComment(postId) {
+            const input = document.getElementById(`commentInput-${postId}`);
+            const text = input.value.trim();
+            if (!text) return;
+
+            const post = wallPosts.find(p => p.id === postId);
+            if (post) {
+                post.comments.push({
+                    author: 'Михаил Лермонтов',
+                    text: text
+                });
+                renderWallPosts(document.getElementById('globalSearch').value);
+            }
+        }
+
+        function publishNewPost() {
+            const textarea = document.getElementById('newPostInput');
+            const text = textarea.value.trim();
+            if (!text) {
+                showToast('Введите текст записи перед публикацией');
+                return;
+            }
+
+            wallPosts.unshift({
+                id: Date.now(),
+                author: 'Михаил Лермонтов',
+                date: 'только что',
+                text: text,
+                illustration: null,
+                likes: 1,
+                liked: true,
+                views: '1',
+                comments: []
+            });
+
+            textarea.value = '';
+            renderWallPosts();
+            showToast('Запись опубликована на стене');
+        }
+
+        function insertPoemSnippet() {
+            const snippets = [
+                'Белеет парус одинокой\nВ тумане моря голубом!..\nЧто ищет он в стране далекой?\nЧто кинул он в краю родном?..',
+                'На севере диком стоит одиноко\nНа голой вершине сосна,\nИ дремлет, качаясь, и снегом сыпучим\nОдета, как ризой, она.',
+                'Печально я гляжу на наше поколенье!\nЕго грядущее — иль пусто, иль темно...'
+            ];
+            const randomPoem = snippets[Math.floor(Math.random() * snippets.length)];
+            document.getElementById('newPostInput').value = randomPoem;
+        }
+
+        function filterWallPosts() {
+            const query = document.getElementById('globalSearch').value;
+            renderWallPosts(query);
+        }
+
+        function filterPostsByType(type) {
+            const allBtn = document.getElementById('wallTabAll');
+            const ownBtn = document.getElementById('wallTabOwn');
+            if (type === 'all') {
+                allBtn.className = 'font-medium text-[#2a5885] border-b-2 border-[#5181b8] pb-1 -mb-2.5';
+                ownBtn.className = 'text-[#656565] hover:text-[#2a5885] pb-1 -mb-2.5';
+            } else {
+                ownBtn.className = 'font-medium text-[#2a5885] border-b-2 border-[#5181b8] pb-1 -mb-2.5';
+                allBtn.className = 'text-[#656565] hover:text-[#2a5885] pb-1 -mb-2.5';
+            }
+            renderWallPosts();
+        }
+
+        // --- МОДАЛЬНЫЕ ОКНА ---
+        function openPhotoModal(index) {
+            const item = galleryItems[index];
+            if (!item) return;
+            document.getElementById('modalImageContainer').innerHTML = item.svg;
+            document.getElementById('modalPhotoTitle').textContent = item.title;
+            document.getElementById('modalPhotoDesc').textContent = item.desc;
+            document.getElementById('photoModal').classList.remove('hidden');
+        }
+
+        function closePhotoModal() {
+            document.getElementById('photoModal').classList.add('hidden');
+        }
+
+        function openEditStatusModal() {
+            const current = document.getElementById('profileStatusText').textContent.trim();
+            document.getElementById('statusInputField').value = current;
+            document.getElementById('statusModal').classList.remove('hidden');
+        }
+
+        function closeStatusModal() {
+            document.getElementById('statusModal').classList.add('hidden');
+        }
+
+        function saveStatus() {
+            const val = document.getElementById('statusInputField').value.trim();
+            if (val) {
+                document.getElementById('profileStatusText').textContent = val;
+                showToast('Статус обновлён');
+            }
+            closeStatusModal();
+        }
+
+        function showFriendInfo(name, bio) {
+            showToast(`${name}: ${bio}`);
+        }
+
+        // --- ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК ЛЕВОГО МЕНЮ ---
+        function switchTab(tab) {
+            document.querySelectorAll('.vk-nav-item').forEach(el => el.classList.remove('active'));
+            const activeNav = document.getElementById(`nav-${tab}`);
+            if (activeNav) activeNav.classList.add('active');
+
+            const mainProfile = document.getElementById('mainProfileView');
+            const secondary = document.getElementById('secondaryTabView');
+            const secondaryContent = document.getElementById('secondaryTabContent');
+
+            if (tab === 'profile' || tab === 'photos' || tab === 'music') {
+                mainProfile.classList.remove('hidden');
+                secondary.classList.add('hidden');
+                if (tab === 'photos') openPhotoModal(1);
+                return;
+            }
+
+            mainProfile.classList.add('hidden');
+            secondary.classList.remove('hidden');
+
+            if (tab === 'messages') {
+                secondaryContent.innerHTML = `
+                    <div class="flex items-center justify-between border-b border-[#e7e8ec] pb-3 mb-3">
+                        <h2 class="font-semibold text-[15px]">Личные сообщения</h2>
+                        <button onclick="switchTab('profile')" class="vk-link text-[12.5px]">← Вернуться на страницу</button>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="p-3 rounded bg-[#f5f6f8] border-l-4 border-[#5181b8]">
+                            <div class="flex justify-between font-medium text-[#2a5885]">
+                                <span>Алексей Столыпин (Монго)</span>
+                                <span class="text-[#818c99] font-normal text-[12px]">Сегодня в 11:20</span>
+                            </div>
+                            <p class="mt-1 text-[#000000]">Мишель, лошади готовы к прогулке к Провалу. Жду тебя у ворот в полдень!</p>
+                        </div>
+                        <div class="p-3 rounded bg-[#f5f6f8] border-l-4 border-[#5181b8]">
+                            <div class="flex justify-between font-medium text-[#2a5885]">
+                                <span>Андрей Краевский («Отечественные записки»)</span>
+                                <span class="text-[#818c99] font-normal text-[12px]">Вчера в 18:45</span>
+                            </div>
+                            <p class="mt-1 text-[#000000]">Михаил Юрьевич, читатели в восторге от второго издания «Героя нашего времени». Ждём новых рукописей из Пятигорска!</p>
+                        </div>
+                    </div>
+                `;
+            } else if (tab === 'news') {
+                secondaryContent.innerHTML = `
+                    <div class="flex items-center justify-between border-b border-[#e7e8ec] pb-3 mb-3">
+                        <h2 class="font-semibold text-[15px]">Новости друзей и сообществ</h2>
+                        <button onclick="switchTab('profile')" class="vk-link text-[12.5px]">← Вернуться на страницу</button>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="pb-3 border-b border-[#e7e8ec]">
+                            <div class="font-medium text-[#2a5885]">Журнал «Современник»</div>
+                            <div class="text-[11.5px] text-[#818c99]">2 часа назад</div>
+                            <p class="mt-1.5">В новом выпуске готовится к печати разбор новейшей русской поэзии и кавказских повестей.</p>
+                        </div>
+                        <div>
+                            <div class="font-medium text-[#2a5885]">Виссарион Белинский</div>
+                            <div class="text-[11.5px] text-[#818c99]">Вчера</div>
+                            <p class="mt-1.5">«Вот настоящий русский поэт с могучим талантом и глубокой мыслью!»</p>
+                        </div>
+                    </div>
+                `;
+            } else if (tab === 'friends') {
+                secondaryContent.innerHTML = `
+                    <div class="flex items-center justify-between border-b border-[#e7e8ec] pb-3 mb-3">
+                        <h2 class="font-semibold text-[15px]">Все друзья (42)</h2>
+                        <button onclick="switchTab('profile')" class="vk-link text-[12.5px]">← Вернуться на страницу</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="p-3 border border-[#e7e8ec] rounded">
+                            <div class="font-medium text-[#2a5885]">Александр Пушкин</div>
+                            <div class="text-[12px] text-[#818c99]">Санкт-Петербург • Поэт</div>
+                        </div>
+                        <div class="p-3 border border-[#e7e8ec] rounded">
+                            <div class="font-medium text-[#2a5885]">Алексей Столыпин (Монго)</div>
+                            <div class="text-[12px] text-[#818c99]">Пятигорск • Лейб-гвардии гусар</div>
+                        </div>
+                        <div class="p-3 border border-[#e7e8ec] rounded">
+                            <div class="font-medium text-[#2a5885]">Варвара Лопухина</div>
+                            <div class="text-[12px] text-[#818c99]">Москва</div>
+                        </div>
+                        <div class="p-3 border border-[#e7e8ec] rounded">
+                            <div class="font-medium text-[#2a5885]">Святослав Раевский</div>
+                            <div class="text-[12px] text-[#818c99]">Санкт-Петербург • Литератор</div>
+                        </div>
+                        <div class="p-3 border border-[#e7e8ec] rounded">
+                            <div class="font-medium text-[#2a5885]">Николай Мартынов</div>
+                            <div class="text-[12px] text-[#818c99]">Пятигорск • Отставной майор</div>
+                        </div>
+                        <div class="p-3 border border-[#e7e8ec] rounded">
+                            <div class="font-medium text-[#2a5885]">Виссарион Белинский</div>
+                            <div class="text-[12px] text-[#818c99]">Санкт-Петербург • Критик</div>
+                        </div>
+                    </div>
+                `;
+            } else if (tab === 'groups') {
+                secondaryContent.innerHTML = `
+                    <div class="flex items-center justify-between border-b border-[#e7e8ec] pb-3 mb-3">
+                        <h2 class="font-semibold text-[15px]">Сообщества (5)</h2>
+                        <button onclick="switchTab('profile')" class="vk-link text-[12.5px]">← Вернуться на страницу</button>
+                    </div>
+                    <ul class="space-y-2 text-[13px]">
+                        <li class="p-2.5 bg-[#f5f6f8] rounded font-medium text-[#2a5885]">Лейб-гвардии Гусарский полк</li>
+                        <li class="p-2.5 bg-[#f5f6f8] rounded font-medium text-[#2a5885]">Кавказский корпус</li>
+                        <li class="p-2.5 bg-[#f5f6f8] rounded font-medium text-[#2a5885]">Журнал «Современник»</li>
+                        <li class="p-2.5 bg-[#f5f6f8] rounded font-medium text-[#2a5885]">Дуэльный клуб</li>
+                        <li class="p-2.5 bg-[#f5f6f8] rounded font-medium text-[#2a5885]">Любители шахмат и живописи</li>
+                    </ul>
+                `;
+            }
+        }
+
+        // --- ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ---
+        let toastTimeout = null;
+        function showToast(message) {
+            const toast = document.getElementById('toastNotification');
+            toast.textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3200);
+        }
+
+        function getPlural(n, one, two, five) {
+            let num = Math.abs(n) % 100;
+            if (num >= 5 && num <= 20) return five;
+            num %= 10;
+            if (num === 1) return one;
+            if (num >= 2 && num <= 4) return two;
+            return five;
+        }
+
+        // Инициализация при загрузке
+        window.onload = function() {
+            renderAudioList();
+            renderWallPosts();
+        };
+    </script>
+</body>
+</html>
